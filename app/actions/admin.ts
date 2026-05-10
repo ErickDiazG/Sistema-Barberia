@@ -470,3 +470,51 @@ export async function updateTenantBranding(
   
   return { success: true }
 }
+
+// ==================== APPOINTMENTS ====================
+
+export async function completeAppointment(appointmentId: string, tenantId: string): Promise<{ success: boolean; error?: string }> {
+  const supabase = await createClient()
+
+  // 1. Get the appointment to check its price and details
+  const { data: appointment, error: getError } = await supabase
+    .from('appointments')
+    .select('*')
+    .eq('id', appointmentId)
+    .single()
+
+  if (getError || !appointment) {
+    return { success: false, error: 'No se encontró la cita' }
+  }
+
+  // 2. Update appointment status to completed
+  const { error: updateError } = await supabase
+    .from('appointments')
+    .update({ status: 'completed', payment_status: 'paid' })
+    .eq('id', appointmentId)
+
+  if (updateError) {
+    return { success: false, error: updateError.message }
+  }
+
+  // 3. Create an income transaction automatically
+  const { data: { user } } = await supabase.auth.getUser()
+  
+  const { error: transactionError } = await supabase
+    .from('transactions')
+    .insert({
+      tenant_id: tenantId,
+      appointment_id: appointmentId,
+      type: 'income',
+      amount: appointment.total_price,
+      description: `Pago de cita - ${appointment.client_name}`,
+      category: 'Servicios',
+      created_by: user?.id || null
+    })
+
+  if (transactionError) {
+    console.error('Error creating transaction:', transactionError)
+  }
+
+  return { success: true }
+}

@@ -49,12 +49,13 @@ export default function CashFlowPage() {
         const { data: userData } = await supabase
           .from('users')
           .select('tenant:tenants(*)')
-          .eq('id', user.id)
+          .eq('firebase_uid', user.id)
           .single()
         
         if (userData?.tenant) {
-          setTenantId((userData.tenant as { id: string }).id)
-          setCurrency((userData.tenant as { currency: string }).currency || 'MXN')
+          const tenantObj = Array.isArray(userData.tenant) ? userData.tenant[0] : userData.tenant;
+          setTenantId((tenantObj as { id: string }).id)
+          setCurrency((tenantObj as { currency: string }).currency || 'MXN')
         }
       }
     }

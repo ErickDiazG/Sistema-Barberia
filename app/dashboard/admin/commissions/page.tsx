@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Spinner } from '@/components/ui/spinner'
 import { Calendar } from '@/components/ui/calendar'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { CalendarIcon, Users, DollarSign, TrendingUp } from 'lucide-react'
+import { CalendarIcon, Users, DollarSign, TrendingUp, Download } from 'lucide-react'
 import { getBarberCommissions } from '@/app/actions/admin'
 import { createClient } from '@/lib/supabase/client'
 import { format, startOfMonth, endOfMonth, subMonths, addMonths } from 'date-fns'
@@ -37,12 +37,13 @@ export default function CommissionsPage() {
         const { data: userData } = await supabase
           .from('users')
           .select('tenant:tenants(*)')
-          .eq('id', user.id)
+          .eq('firebase_uid', user.id)
           .single()
         
         if (userData?.tenant) {
-          setTenantId((userData.tenant as { id: string }).id)
-          setCurrency((userData.tenant as { currency: string }).currency || 'MXN')
+          const tenantObj = Array.isArray(userData.tenant) ? userData.tenant[0] : userData.tenant;
+          setTenantId((tenantObj as { id: string }).id)
+          setCurrency((tenantObj as { currency: string }).currency || 'MXN')
         }
       }
     }
@@ -77,14 +78,28 @@ export default function CommissionsPage() {
   const totalCommissions = commissions.reduce((acc, c) => acc + c.totalCommission, 0)
   const totalServices = commissions.reduce((acc, c) => acc + c.totalServices, 0)
   
+  const handleExportPDF = () => {
+    window.print();
+  };
+  
   return (
     <div className="flex flex-col">
       <DashboardHeader title="Comisiones" subtitle="Resumen de comisiones por barbero" />
       
-      <main className="flex-1 p-6">
+      {/* Hide the navigation during print, make main content full width */}
+      <style dangerouslySetInnerHTML={{__html: `
+        @media print {
+          body * { visibility: hidden; }
+          #printable-area, #printable-area * { visibility: visible; }
+          #printable-area { position: absolute; left: 0; top: 0; width: 100%; }
+          .no-print { display: none !important; }
+        }
+      `}} />
+
+      <main className="flex-1 p-6" id="printable-area">
         <div className="mx-auto max-w-6xl space-y-6">
           {/* Month Navigation */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-between no-print">
             <Button
               variant="outline"
               size="icon"
@@ -114,6 +129,11 @@ export default function CommissionsPage() {
               onClick={() => setSelectedMonth(prev => addMonths(prev, 1))}
             >
               {'>'}
+            </Button>
+            
+            <Button onClick={handleExportPDF} className="bg-orange-600 hover:bg-orange-700 text-white shadow-lg">
+              <Download className="mr-2 h-4 w-4" />
+              Exportar a PDF
             </Button>
           </div>
           

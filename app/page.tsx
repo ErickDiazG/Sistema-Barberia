@@ -22,7 +22,7 @@ export default function HomePage() {
           </p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
             <Button size="lg" variant="secondary" asChild>
-              <Link href="/barberia-el-rey">
+              <Link href="/barberia-pro">
                 Ver demo de reservas
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
@@ -90,7 +90,7 @@ export default function HomePage() {
             Explora el demo de reservas para ver cómo tus clientes agendarán sus citas
           </p>
           <Button size="lg" className="mt-8" asChild>
-            <Link href="/barberia-el-rey">
+            <Link href="/barberia-pro">
               Probar Barbería El Rey
               <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
