@@ -24,7 +24,7 @@ export default async function DashboardLayout({
       tenant:tenants(*),
       barber_profile:barber_profiles(*)
     `)
-    .eq('id', user.id)
+    .eq('firebase_uid', user.id)
     .single()
   
   if (!userData) {
